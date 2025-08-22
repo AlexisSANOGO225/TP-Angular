@@ -1,23 +1,36 @@
 <header class="header">
-    <div class="header-content">
-        <div class="logo">
-            <a href="/">Angular</a>
-        </div>
-        <nav class="nav-links">
-            <ul>
-                <li><a routerLink="/home" routerLinkActive="active">Home</a></li>
-                <li><a routerLink="/about" routerLinkActive="active">About</a></li>
-
-                <ng-container *ngIf="!isAuthenticated; else authed">
-                    <li><a routerLink="/register" routerLinkActive="active">Register</a></li>
-                    <li><a routerLink="/login" routerLinkActive="active">Login</a></li>
-                </ng-container>
-
-                <ng-template #authed>
-                    <li><a routerLink="/profile" routerLinkActive="active">Profile</a></li>
-                    <li><a (click)="logout()">Logout</a></li>
-                </ng-template>
-            </ul>
-        </nav>
+  <div class="header-content">
+    <div class="logo">
+      <a href="/">Angular</a>
     </div>
+    <nav class="nav-links">
+      <ul>
+        <li><a routerLink="/home" routerLinkActive="active">Home</a></li>
+        <li><a routerLink="/about" routerLinkActive="active">About</a></li>
+
+        <ng-container *ngIf="!isAuthenticated; else authed">
+          <li><a routerLink="/register" routerLinkActive="active">Register</a></li>
+          <li><a routerLink="/login" routerLinkActive="active">Login</a></li>
+        </ng-container>
+
+        <ng-template #authed>
+          <li><a routerLink="/profile" routerLinkActive="active">Profile</a></li>
+          <li>
+            <span class="user-name">Hello, {{ user?.name }}</span>
+          </li>
+          <li><a (click)="logout()">Logout</a></li>
+        </ng-template>
+
+        <li>
+          <button (click)="toggleTheme()" class="theme-toggle">
+            <span *ngIf="currentTheme === 'light'">🌙 Dark</span>
+            <span *ngIf="currentTheme === 'dark'">☀️ Light</span>
+          </button>
+        </li>
+
+
+
+      </ul>
+    </nav>
+  </div>
 </header>

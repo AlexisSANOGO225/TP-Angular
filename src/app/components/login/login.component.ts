@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { UserService, UserProfile } from '../../services/user.service';
+import { UserContextService } from '../../services/user-context.service';
 
 @Component({
   selector: 'app-login',
@@ -20,7 +22,9 @@ export class LoginComponent {
   constructor(
     private formBuilder: FormBuilder,
     private router: Router,
-    private authService: AuthService
+    private authService: AuthService,
+    private userService: UserService,
+    private userContext: UserContextService
   ) {
     this.loginForm = this.formBuilder.group({
       email: ['', [Validators.required, Validators.email]],
@@ -37,16 +41,28 @@ export class LoginComponent {
     }
 
     const { email, password } = this.loginForm.value;
+
+    // Étape 1 : login et récupération du token
     this.authService.login({ email, password }).subscribe({
       next: () => {
-        this.router.navigate(['/home']);
+        // Étape 2 : récupérer le profil utilisateur
+        this.userService.getProfile().subscribe({
+          next: (user: UserProfile) => {
+            // Étape 3 : stocker l'utilisateur dans le UserContext
+            this.userContext.setUser(user);
+
+            // Étape 4 : redirection vers home
+            this.router.navigate(['/home']);
+          },
+          error: (err) => {
+            this.errorMessage = 'Impossible de récupérer le profil';
+            console.error(err);
+          }
+        });
       },
       error: (error) => {
         this.errorMessage = error.message || 'Login failed';
       }
     });
-
-    // console.log('Login form submitted:', this.loginForm.value);
-    // this.router.navigate(['/home']);
   }
 }

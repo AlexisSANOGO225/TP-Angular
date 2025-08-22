@@ -4,6 +4,7 @@ import { AuthService } from '../../services/auth.service';
 import { Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { UserContextService } from '../../services/user-context.service';
 
 @Component({
   selector: 'app-profile',
@@ -18,7 +19,7 @@ export class ProfileComponent implements OnInit {
   showDeleteModal = false;
   updateForm: FormGroup;
 
-  constructor(private userService: UserService, private authService: AuthService, private router: Router, private formBuilder: FormBuilder) {
+  constructor(private userService: UserService, private authService: AuthService, private router: Router, private formBuilder: FormBuilder, private userContext: UserContextService) {
     this.updateForm = this.formBuilder.group({
       name: [''],
       email: ['', [Validators.email]],
@@ -43,13 +44,16 @@ export class ProfileComponent implements OnInit {
   }
 
   submitUpdate(): void {
-    if (this.updateForm.invalid) {
-      return;
-    }
+    if (this.updateForm.invalid) return;
+
     const UserData = this.updateForm.value;
     this.userService.updateProfile(UserData).subscribe({
       next: (updatedUser) => {
         this.profile = updatedUser;
+
+        // ⚡ Mettre à jour le contexte pour que la navbar réagisse immédiatement
+        this.userContext.setUser(updatedUser);
+
         this.closeUpdateModal();
       },
       error: (err) => {
@@ -57,6 +61,7 @@ export class ProfileComponent implements OnInit {
       }
     });
   }
+
 
   confirmDelete(): void {
     this.userService.deleteProfile().subscribe({
